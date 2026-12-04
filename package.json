@@ -1,0 +1,49 @@
+{
+  "name": "crochet-pattern-math",
+  "version": "1.0.0",
+  "description": "Deterministic crochet, yarn & maker math engine calibrated to Craft Yarn Council (CYC #0–#7) standards: bidirectional yarn grams-to-yards conversion, linear & cubic amigurumi hook scaling, Bresenham even increase/decrease distribution, granny square blanket grids, gauge diagnostics, and candle wax fragrance formulas.",
+  "type": "module",
+  "main": "./src/index.js",
+  "types": "./src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "import": "./src/index.js"
+    }
+  },
+  "files": [
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test"
+  },
+  "keywords": [
+    "crochet",
+    "knitting",
+    "yarn",
+    "craft-yarn-council",
+    "cyc",
+    "amigurumi",
+    "bresenham",
+    "granny-square",
+    "gauge",
+    "candle-making",
+    "pattern-math",
+    "aeternacraft"
+  ],
+  "author": "AeternaCraft <https://aeternacraft.com>",
+  "license": "MIT",
+  "homepage": "https://aeternacraft.com",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/fullofjoy/crochet-pattern-math.git"
+  },
+  "bugs": {
+    "url": "https://github.com/fullofjoy/coee/issues"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
