@@ -10,6 +10,8 @@ import {
   calcGrannySquareBlanketGrid,
   calcGaugeRatio,
   calcCandleWaxAndFragrance,
+  calcYarnSubstitution,
+  VERIFIED_YARNS_26,
   WAX_PRESETS,
 } from '../src/index.js';
 
@@ -275,5 +277,112 @@ describe('calcCandleWaxAndFragrance (Wax Density & Fragrance Oil Formulation)', 
     assert.equal(res.exceedsMaxFo, true);
     assert.equal(res.isDoubleWick, true);
     assert.match(res.wickRecommendation, /Double-Wick Required/);
+  });
+});
+
+describe('calcYarnSubstitution & VERIFIED_YARNS_26 (Yardage Matching & yd/g Density Checks)', () => {
+  it('loads all 26 verified yarns with unique slugs and valid cross-references', () => {
+    assert.equal(VERIFIED_YARNS_26.length, 26);
+    const bySlug = new Map(VERIFIED_YARNS_26.map((y) => [y.slug, y]));
+    assert.equal(bySlug.size, 26);
+    for (const yarn of VERIFIED_YARNS_26) {
+      assert.ok(yarn.grams > 0 && yarn.yards > 0 && yarn.meters > 0);
+      assert.ok(yarn.substitutes.length >= 4 && yarn.substitutes.length <= 5);
+      const calcYpg = Math.round((yarn.yards / yarn.grams) * 100) / 100;
+      assert.equal(yarn.yardsPerGram, calcYpg);
+      for (const subSlug of yarn.substitutes) {
+        assert.notEqual(subSlug, yarn.slug);
+        assert.ok(bySlug.has(subSlug), `Missing substitute slug ${subSlug}`);
+      }
+    }
+  });
+
+  it('matches Paintbox Yarns Cotton DK -> Scheepjes Catona with exact 1.00 density ratio', () => {
+    const bySlug = new Map(VERIFIED_YARNS_26.map((y) => [y.slug, y]));
+    const paintbox = bySlug.get('paintbox-yarns-cotton-dk');
+    const catona = bySlug.get('scheepjes-catona');
+    const res = calcYarnSubstitution({
+      originalYardsPerBall: paintbox.yards,
+      originalBalls: 5,
+      originalGramsPerBall: paintbox.grams,
+      targetYardsPerBall: catona.yards,
+      targetGramsPerBall: catona.grams,
+    });
+    assert.equal(res.totalYardsNeeded, 685);
+    assert.equal(res.targetBallsToBuy, 5);
+    assert.equal(res.densityRatio, 1);
+    assert.ok(res.warnings.some((w) => w.code === 'safety_low'));
+  });
+
+  it('matches Premier Parfait Chunky -> Hobbii Honey Bunny 5 balls = 5 balls', () => {
+    const res = calcYarnSubstitution({
+      originalYardsPerBall: 131,
+      originalBalls: 5,
+      originalGramsPerBall: 100,
+      targetYardsPerBall: 131,
+      targetGramsPerBall: 100,
+    });
+    assert.equal(res.targetBallsToBuy, 5);
+    assert.equal(res.densityRatio, 1);
+  });
+
+  it("converts Red Heart Super Saver (3 balls = 1,092 yds) to Caron One Pound (2) & Vanna's Choice (7)", () => {
+    const toOnePound = calcYarnSubstitution({
+      originalYardsPerBall: 364,
+      originalBalls: 3,
+      originalGramsPerBall: 198,
+      targetYardsPerBall: 812,
+      targetGramsPerBall: 454,
+      targetPricePerBall: 11.99,
+    });
+    assert.equal(toOnePound.totalYardsNeeded, 1092);
+    assert.equal(toOnePound.targetBallsToBuy, 2);
+    assert.equal(toOnePound.targetTotalGrams, 908);
+    assert.equal(Number(toOnePound.targetTotalCost.toFixed(2)), 23.98);
+
+    const toVannas = calcYarnSubstitution({
+      originalYardsPerBall: 364,
+      originalBalls: 3,
+      originalGramsPerBall: 198,
+      targetYardsPerBall: 170,
+      targetGramsPerBall: 100,
+    });
+    assert.equal(toVannas.targetBallsToBuy, 7);
+  });
+
+  it('flags density_thick for Premier Parfait Chunky -> Bernat Blanket and density_thin in reverse', () => {
+    const thicker = calcYarnSubstitution({
+      originalYardsPerBall: 131,
+      originalBalls: 4,
+      originalGramsPerBall: 100,
+      targetYardsPerBall: 220,
+      targetGramsPerBall: 300,
+    });
+    assert.ok(thicker.densityRatio < 0.85);
+    assert.ok(thicker.warnings.some((w) => w.code === 'density_thick'));
+
+    const thinner = calcYarnSubstitution({
+      originalYardsPerBall: 220,
+      originalBalls: 2,
+      originalGramsPerBall: 300,
+      targetYardsPerBall: 131,
+      targetGramsPerBall: 100,
+    });
+    assert.ok(thinner.densityRatio > 1.18);
+    assert.ok(thinner.warnings.some((w) => w.code === 'density_thin'));
+  });
+
+  it('flags overbuy (>60%) and rejects non-positive inputs', () => {
+    const over = calcYarnSubstitution({
+      originalYardsPerBall: 50,
+      originalBalls: 1,
+      targetYardsPerBall: 300,
+    });
+    assert.equal(over.targetBallsToBuy, 1);
+    assert.ok(over.warnings.some((w) => w.code === 'overbuy'));
+
+    assert.throws(() =>
+      calcYarnSubstitution({ originalYardsPerBall: 0, originalBalls: 3, targetYardsPerBall: 200 })
+    );
   });
 });

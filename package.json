@@ -1,7 +1,7 @@
 {
   "name": "crochet-pattern-math",
-  "version": "1.0.0",
-  "description": "Deterministic crochet, yarn & maker math engine calibrated to Craft Yarn Council (CYC #0–#7) standards: bidirectional yarn grams-to-yards conversion, linear & cubic amigurumi hook scaling, Bresenham even increase/decrease distribution, granny square blanket grids, gauge diagnostics, and candle wax fragrance formulas.",
+  "version": "2.0.0",
+  "description": "Deterministic crochet, yarn & maker math engine calibrated to Craft Yarn Council (CYC #0–#7) standards: yarn substitution with yd/g density checks, 26 verified commercial yarn specs, bidirectional grams-to-yards conversion, linear & cubic amigurumi hook scaling, Bresenham even increase/decrease distribution, granny square blanket grids, gauge diagnostics, and candle wax fragrance formulas.",
   "type": "module",
   "main": "./src/index.js",
   "types": "./src/index.d.ts",
@@ -9,10 +9,12 @@
     ".": {
       "types": "./src/index.d.ts",
       "import": "./src/index.js"
-    }
+    },
+    "./data/verified-yarns-26.json": "./data/verified-yarns-26.json"
   },
   "files": [
     "src",
+    "data",
     "README.md",
     "LICENSE"
   ],
@@ -23,6 +25,7 @@
     "crochet",
     "knitting",
     "yarn",
+    "yarn-substitution",
     "craft-yarn-council",
     "cyc",
     "amigurumi",

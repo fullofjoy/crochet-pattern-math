@@ -17,12 +17,13 @@ Every function in this package backs a free, zero-signup, 100% browser-side calc
 | Function | Craft Problem Solved | Interactive Web Calculator |
 | :--- | :--- | :--- |
 | `yarnGramsToYards` / `yarnYardsToGrams` | Convert 50g–250g yarn cakes to yards/meters & 400–900 yds to whole skeins | [aeternacraft.com/tools/yarn-grams-to-yards-calculator/](https://aeternacraft.com/tools/yarn-grams-to-yards-calculator/) |
+| `calcYarnSubstitution` / `VERIFIED_YARNS_26` | Match total yardage, round up whole balls & flag `yd/g` thickness mismatches across 26 verified yarns | [Yarn Substitution Calculator](https://aeternacraft.com/tools/yarn-substitution-calculator/) · [26-Yarn Directory](https://aeternacraft.com/yarn-substitutes/) |
 | `scaleAmigurumiByHookRatio` | Scale plushies linearly by hook/gauge or cubically (`s³`) by pattern rounds | [aeternacraft.com/tools/amigurumi-calculator/](https://aeternacraft.com/tools/amigurumi-calculator/) |
 | `bresenhamEvenIncreaseDecrease` | Distribute non-divisible increases or decreases evenly across rounds & rows | [aeternacraft.com/tools/even-increase-decrease-calculator/](https://aeternacraft.com/tools/even-increase-decrease-calculator/) |
 | `calcGrannySquareBlanketGrid` | Compute blanket square grids, seam joining yardage, border rounds & skeins | [aeternacraft.com/tools/granny-square-blanket-calculator/](https://aeternacraft.com/tools/granny-square-blanket-calculator/) |
 | `calcGaugeRatio` | Diagnose loose/tight tension, hook shift advice & multiple-snapped cast-on | [aeternacraft.com/tools/crochet-gauge-calculator/](https://aeternacraft.com/tools/crochet-gauge-calculator/) |
 | `calcCandleWaxAndFragrance` | Calculate soy/coconut-soy/beeswax/paraffin weight, FO load & wick sizing | [aeternacraft.com/tools/candle-making-calculator/](https://aeternacraft.com/tools/candle-making-calculator/) |
-| **Bonus Free Tools** | 365-Day Bell-Curve Planner · Anti-Fake AI Pattern Checker · Yarn Substitution | [Temperature Blanket](https://aeternacraft.com/tools/temperature-blanket-planner/) · [AI Pattern Verifier](https://aeternacraft.com/tools/anti-fake-crochet-verifier/) · [Yarn Substitution](https://aeternacraft.com/tools/yarn-substitution-calculator/) |
+| **Bonus Free Tools** | 365-Day Bell-Curve Planner · Anti-Fake AI Pattern Checker | [Temperature Blanket](https://aeternacraft.com/tools/temperature-blanket-planner/) · [AI Pattern Verifier](https://aeternacraft.com/tools/anti-fake-crochet-verifier/) |
 
 ---
 
@@ -42,6 +43,43 @@ Approximate yards per 100 g by CYC weight category and fiber density (`CYC_WEIGH
 | `#7` | `jumbo-7` | Jumbo / Roving | 15.0–25.0 mm+ | 200 g | 44 | 50 | 38 | 32 |
 
 > **Why cotton yields fewer yards per 100g:** Cellulose fibers have higher specific gravity and lower trapped air loft than spun acrylic or crimped wool. Always match substitutions by **total yardage**, never total gram weight alone.
+
+---
+
+## Verified 26-Yarn Put-Up & Linear Density (`yd/g`) Benchmark
+
+All 26 commercial yarn specifications are shipped in [`data/verified-yarns-26.json`](./data/verified-yarns-26.json) (`VERIFIED_YARNS_26`) and power the live ball-count swap charts at [aeternacraft.com/yarn-substitutes/](https://aeternacraft.com/yarn-substitutes/).
+
+| Yarn | CYC Weight | Ball (g) | Length | Density (`yd/g`) | Fiber | Hook | Gauge |
+| :--- | :--- | :-: | :-: | :-: | :--- | :-: | :-: |
+| Scheepjes Catona | #2 Fine | 50 g | 137 yd (125 m) | **2.74** | 100% Mercerized Cotton | 2.5–3.5 mm | 26 sts/10cm |
+| Hobbii Rainbow Cotton 8/4 | #2 Fine | 50 g | 186 yd (170 m) | **3.72** | 100% Cotton | 2.5–3.5 mm | 27 sts/10cm |
+| Paintbox Yarns Cotton DK | #3 DK | 50 g | 137 yd (125 m) | **2.74** | 100% Cotton | 4.0 mm | 22 sts/10cm |
+| YarnArt Jeans | #3 DK / Sport | 50 g | 174 yd (160 m) | **3.48** | 55% Cotton, 45% Acrylic | 3.5 mm | 24 sts/10cm |
+| Stylecraft Special DK | #3 DK | 100 g | 322 yd (295 m) | **3.22** | 100% Acrylic | 4.0 mm | 22 sts/10cm |
+| DROPS Merino Extra Fine | #3 DK | 50 g | 115 yd (105 m) | **2.30** | 100% Superwash Merino | 4.0 mm | 21 sts/10cm |
+| Lion Brand Mandala | #3 DK | 150 g | 590 yd (539 m) | **3.93** | 100% Acrylic | 5.0 mm | 16–22 sts/10cm |
+| Paintbox Yarns Cotton Aran | #4 Worsted / Aran | 50 g | 93 yd (85 m) | **1.86** | 100% Cotton | 5.0 mm | 18 sts/10cm |
+| Lion Brand 24/7 Cotton | #4 Worsted | 100 g | 186 yd (170 m) | **1.86** | 100% Mercerized Cotton | 4.0–5.0 mm | 20 sts/10cm |
+| Lily Sugar'n Cream | #4 Worsted | 71 g | 120 yd (110 m) | **1.69** | 100% U.S. Grown Cotton | 5.0 mm | 20 sts/10cm |
+| Knit Picks Dishie | #4 Worsted | 100 g | 190 yd (174 m) | **1.90** | 100% Cotton | 4.5–5.5 mm | 18 sts/10cm |
+| Red Heart Super Saver | #4 Worsted | 198 g | 364 yd (333 m) | **1.84** | 100% Acrylic | 5.5 mm | 17 sts/10cm |
+| Caron Simply Soft | #4 Worsted | 170 g | 315 yd (288 m) | **1.85** | 100% Acrylic | 5.0 mm | 18 sts/10cm |
+| Caron One Pound | #4 Worsted | 454 g | 812 yd (742 m) | **1.79** | 100% Acrylic | 5.0–5.5 mm | 16 sts/10cm |
+| Loops & Threads Impeccable | #4 Worsted | 127.5 g | 285 yd (260 m) | **2.24** | 100% Acrylic | 5.0 mm | 18 sts/10cm |
+| Lion Brand Vanna's Choice | #4 Worsted | 100 g | 170 yd (156 m) | **1.70** | 100% Acrylic | 5.5–6.0 mm | 16 sts/10cm |
+| Malabrigo Rios | #4 Worsted | 100 g | 210 yd (192 m) | **2.10** | 100% Superwash Merino | 5.0–5.5 mm | 18–22 sts/10cm |
+| Cascade 220 | #4 Worsted | 100 g | 220 yd (201 m) | **2.20** | 100% Peruvian Highland Wool | 5.0 mm | 18–20 sts/10cm |
+| Patons Classic Wool Worsted | #4 Worsted | 100 g | 194 yd (177 m) | **1.94** | 100% Wool | 5.0 mm | 20 sts/10cm |
+| Lion Brand Wool-Ease | #4 Worsted | 85 g | 197 yd (180 m) | **2.32** | 80% Acrylic, 20% Wool | 5.5–6.0 mm | 18 sts/10cm |
+| DROPS Air | #4–#5 Aran / Bulky | 50 g | 164 yd (150 m) | **3.28** | 65% Alpaca, 28% Polyamide, 7% Wool | 5.0 mm | 17 sts/10cm |
+| Bernat Velvet | #5 Bulky | 300 g | 315 yd (288 m) | **1.05** | 100% Polyester | 6.5 mm | 16 sts/10cm |
+| Premier Parfait Chunky | #6 Super Bulky | 100 g | 131 yd (120 m) | **1.31** | 100% Polyester Chenille | 6.5–8.0 mm | 10 sts/10cm |
+| Hobbii Honey Bunny | #6 Super Bulky | 100 g | 131 yd (120 m) | **1.31** | 100% Polyester Chenille | 6.0–7.0 mm | 10 sts/10cm |
+| Himalaya Dolphin Baby | #6 Super Bulky | 100 g | 131 yd (120 m) | **1.31** | 100% Polyester Chenille | 4.5–6.5 mm | 10–14 sts/10cm |
+| Bernat Blanket | #6 Super Bulky | 300 g | 220 yd (201 m) | **0.73** | 100% Polyester Chenille | 8.0 mm | 8 sts/10cm |
+
+> **Density traps caught by `calcYarnSubstitution`:** `DROPS Air` (blown alpaca tube at `3.28 yd/g`) behaves far lighter than plied bulky yarns, and `Bernat Blanket` (`0.73 yd/g`) is nearly twice as thick per yard as `Premier Parfait Chunky` (`1.31 yd/g`) even though both carry the CYC `#6 Super Bulky` label.
 
 ---
 
@@ -78,6 +116,7 @@ npm test
 import {
   yarnGramsToYards,
   yarnYardsToGrams,
+  calcYarnSubstitution,
   scaleAmigurumiByHookRatio,
   bresenhamEvenIncreaseDecrease,
   calcGrannySquareBlanketGrid,
@@ -155,6 +194,16 @@ const candle = calcCandleWaxAndFragrance({
   jarDiameter: 2.75,
 });
 // -> { waxPerJarOz: 5.6, foPerJarOz: 0.45, totalWaxOz: 22.4, totalFoOz: 1.79, exceedsMaxFo: false }
+
+// 8. Substitute 3 skeins of Red Heart Super Saver (364 yd / 198 g) with Caron One Pound (812 yd / 454 g)
+const swap = calcYarnSubstitution({
+  originalYardsPerBall: 364,
+  originalBalls: 3,
+  originalGramsPerBall: 198,
+  targetYardsPerBall: 812,
+  targetGramsPerBall: 454,
+});
+// -> { totalYardsNeeded: 1092, targetBallsToBuy: 2, purchasedYards: 1624, densityRatio: 0.973... }
 ```
 
 ---

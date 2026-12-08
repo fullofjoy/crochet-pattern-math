@@ -8,9 +8,21 @@
  * gauge deviation analysis, and chandler wax/fragrance formulation.
  */
 
+import { readFileSync } from 'node:fs';
+
 export const GRAMS_PER_OZ = 28.349523125;
 export const METERS_PER_YARD = 0.9144;
 const EPS = 1e-6;
+
+/**
+ * 26 Manufacturer-Verified Commercial Yarns (#2 Fine cotton through #6 Super Bulky chenille).
+ * Synchronized with https://aeternacraft.com/yarn-substitutes/.
+ */
+export const VERIFIED_YARNS_26 = Object.freeze(
+  JSON.parse(
+    readFileSync(new URL('../data/verified-yarns-26.json', import.meta.url), 'utf8')
+  ).map((yarn) => Object.freeze(yarn))
+);
 
 /**
  * Craft Yarn Council (CYC) Weight Standards #0 Lace through #7 Jumbo
@@ -813,4 +825,94 @@ export function calcCandleWaxAndFragrance(opts = {}) {
     wickRecommendation,
     isDoubleWick,
   };
+}
+
+/**
+ * 8. Yarn Substitution & Linear Density (yd/g) Matcher.
+ * Matches aeternacraft.com yarn-substitution-math.ts 100%:
+ *   Total Yards Needed = originalYardsPerBall × originalBalls
+ *   Whole Balls To Buy = max(1, ceil(Total Yards Needed ÷ targetYardsPerBall))
+ *   Density Ratio = (targetYardsPerBall / targetGramsPerBall) ÷ (originalYardsPerBall / originalGramsPerBall)
+ *   Flags density_thick (< 0.85) and density_thin (> 1.18), plus safety_low (< 5%) and overbuy (> 60%).
+ *
+ * @param {object} input
+ */
+export function calcYarnSubstitution(input) {
+  if (!input || typeof input !== 'object') {
+    throw new Error('input must be an object');
+  }
+  assertPositive(input.originalYardsPerBall, 'originalYardsPerBall');
+  assertPositive(input.originalBalls, 'originalBalls');
+  assertPositive(input.targetYardsPerBall, 'targetYardsPerBall');
+
+  const totalYardsNeeded = input.originalYardsPerBall * input.originalBalls;
+  const targetBallsExact = totalYardsNeeded / input.targetYardsPerBall;
+  const targetBallsToBuy = Math.max(Math.ceil(targetBallsExact - EPS), 1);
+  const purchasedYards = targetBallsToBuy * input.targetYardsPerBall;
+  const extraYards = purchasedYards - totalYardsNeeded;
+  const extraPercent = (extraYards / totalYardsNeeded) * 100;
+
+  const warnings = [];
+
+  if (extraPercent < 5) {
+    warnings.push({ code: 'safety_low', percent: extraPercent.toFixed(1) });
+  }
+
+  if (extraPercent > 60) {
+    warnings.push({ code: 'overbuy', percent: extraPercent.toFixed(0) });
+  }
+
+  let originalYardsPerGram;
+  let targetYardsPerGram;
+  let densityRatio;
+
+  if (input.originalGramsPerBall && input.targetGramsPerBall) {
+    assertPositive(input.originalGramsPerBall, 'originalGramsPerBall');
+    assertPositive(input.targetGramsPerBall, 'targetGramsPerBall');
+    originalYardsPerGram = input.originalYardsPerBall / input.originalGramsPerBall;
+    targetYardsPerGram = input.targetYardsPerBall / input.targetGramsPerBall;
+    densityRatio = targetYardsPerGram / originalYardsPerGram;
+    if (densityRatio < 0.85) {
+      warnings.push({
+        code: 'density_thick',
+        target: targetYardsPerGram.toFixed(1),
+        orig: originalYardsPerGram.toFixed(1),
+      });
+    } else if (densityRatio > 1.18) {
+      warnings.push({
+        code: 'density_thin',
+        target: targetYardsPerGram.toFixed(1),
+        orig: originalYardsPerGram.toFixed(1),
+      });
+    }
+  }
+
+  const result = {
+    totalYardsNeeded,
+    targetBallsExact,
+    targetBallsToBuy,
+    purchasedYards,
+    extraYards,
+    extraPercent,
+    warnings,
+  };
+
+  if (input.originalGramsPerBall) {
+    result.originalYardsPerGram = input.originalYardsPerBall / input.originalGramsPerBall;
+  }
+
+  if (input.targetGramsPerBall) {
+    result.targetTotalGrams = targetBallsToBuy * input.targetGramsPerBall;
+    result.targetYardsPerGram = input.targetYardsPerBall / input.targetGramsPerBall;
+  }
+
+  if (densityRatio != null) {
+    result.densityRatio = densityRatio;
+  }
+
+  if (input.targetPricePerBall != null && Number.isFinite(input.targetPricePerBall)) {
+    result.targetTotalCost = targetBallsToBuy * input.targetPricePerBall;
+  }
+
+  return result;
 }

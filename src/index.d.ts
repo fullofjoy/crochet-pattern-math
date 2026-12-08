@@ -328,3 +328,59 @@ export interface CandleWaxResult {
 export declare function calcCandleWaxAndFragrance(
   opts?: CandleWaxOptions
 ): CandleWaxResult;
+
+export interface VerifiedYarnSpec {
+  readonly slug: string;
+  readonly name: string;
+  readonly brand: string;
+  readonly family: string;
+  readonly weightClass: 2 | 3 | 4 | 5 | 6;
+  readonly weightLabel: string;
+  readonly grams: number;
+  readonly yards: number;
+  readonly meters: number;
+  readonly yardsPerGram: number;
+  readonly fiber: string;
+  readonly texture: string;
+  readonly hookMm: string;
+  readonly gaugePer10cm: string;
+  readonly typicalProjectBalls: number;
+  readonly substitutes: readonly string[];
+  readonly url: string;
+}
+
+export declare const VERIFIED_YARNS_26: readonly VerifiedYarnSpec[];
+
+export interface YarnSubstitutionInput {
+  originalYardsPerBall: number;
+  originalBalls: number;
+  originalGramsPerBall?: number;
+  targetYardsPerBall: number;
+  targetGramsPerBall?: number;
+  targetPricePerBall?: number;
+}
+
+export type YarnSubstitutionWarning =
+  | { code: 'safety_low'; percent: string }
+  | { code: 'overbuy'; percent: string }
+  | { code: 'density_thick'; target: string; orig: string }
+  | { code: 'density_thin'; target: string; orig: string };
+
+export interface YarnSubstitutionResult {
+  totalYardsNeeded: number;
+  targetBallsExact: number;
+  targetBallsToBuy: number;
+  purchasedYards: number;
+  extraYards: number;
+  extraPercent: number;
+  originalYardsPerGram?: number;
+  targetTotalGrams?: number;
+  targetYardsPerGram?: number;
+  densityRatio?: number;
+  targetTotalCost?: number;
+  warnings: YarnSubstitutionWarning[];
+}
+
+export declare function calcYarnSubstitution(
+  input: YarnSubstitutionInput
+): YarnSubstitutionResult;
